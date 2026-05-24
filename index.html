@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lava-Rápido Premium Pro</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --success: #16a34a;
+            --warning: #ea580c;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding: 20px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 750px; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3); border: 1px solid var(--border); }
+        h1, h2, h3 { margin-bottom: 20px; text-align: center; color: #fff; }
+        
+        .screen { display: none; }
+        .screen.active { display: block !important; }
+        
+        .btn-group { display: flex; gap: 15px; margin-bottom: 25px; }
+        button { flex: 1; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: #475569; color: white; }
+        .btn-secondary:hover { background: #334155; }
+        .btn-pix { background: #32bcad; color: #000; }
+        .btn-pix:hover { background: #269c8f; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; color: var(--text-muted); }
+        input, select { width: 100%; padding: 12px; background: #0f172a; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; color: white; }
+        input:focus, select:focus { border-color: var(--primary); outline: none; }
+        .car-card { border: 1px solid var(--border); padding: 20px; border-radius: 12px; margin-bottom: 20px; background: #1e293b; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); }
+        .car-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .status-badge { padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; text-transform: uppercase; }
+        .status-aguardando { background: #334155; color: #cbd5e1; }
+        .status-lavagem { background: #1e3a8a; color: #93c5fd; }
+        .status-interna { background: #0369a1; color: #e0f2fe; }
+        .status-acabamento { background: #581c87; color: #e9d5ff; }
+        .status-finalizado { background: #064e3b; color: #6ee7b7; }
+        .pay-badge { font-size: 12px; padding: 3px 8px; border-radius: 4px; font-weight: bold; margin-left: 10px; }
+        .pay-pago { background: #16a34a; color: white; }
+        .pay-pendente { background: #dc2626; color: white; }
+        .pay-analise { background: #ea580c; color: white; animation: pulse 1.5s infinite; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .nav-back { display: inline-block; margin-bottom: 20px; color: var(--primary); cursor: pointer; text-decoration: none; font-weight: 500; }
+        .nav-back:hover { color: var(--primary-hover); }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- TELA INICIAL -->
+    <div id="screen-welcome" class="screen active">
+        <h1>Lava-Rápido Pro</h1>
+        <p style="text-align:center; margin-bottom:35px; color: var(--text-muted);">Escolha seu portal de acesso abaixo:</p>
+        <div class="btn-group">
+            <button class="btn-primary" onclick="switchScreen('screen-login')">Painel Administrativo</button>
+            <button class="btn-secondary" onclick="switchScreen('screen-client-search')">Área do Cliente</button>
+        </div>
+    </div>
+
+    <!-- TELA DE LOGIN -->
+    <div id="screen-login" class="screen">
+        <span class="nav-back" onclick="switchScreen('screen-welcome')">← Voltar para o Início</span>
+        <h2 id="login-title">Acesso do Proprietário</h2>
+        
+        <div class="form-group">
+            <label>Usuário</label>
+            <input type="text" id="login-user" placeholder="Digite seu usuário">
+        </div>
+        <div class="form-group">
+            <label>Senha</label>
+            <input type="password" id="login-pass" placeholder="Digite sua senha">
+        </div>
+        
+        <button class="btn-primary" style="width:100%; margin-bottom: 10px;" onclick="handleAuth()">Entrar no Sistema</button>
+        <p style="text-align: center; font-size: 14px; color: var(--text-muted);">
+            Não tem uma conta? <a href="#" id="auth-toggle" onclick="toggleAuthMode(event)" style="color: var(--primary);">Cadastre-se agora</a>
+        </p>
+    </div>
+
+    <!-- PAINEL DO PROPRIETÁRIO -->
+    <div id="screen-dashboard" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+            <h2>Painel de Controle</h2>
+            <button class="btn-secondary" style="flex:none; padding:8px 15px; font-size:14px;" onclick="switchScreen('screen-welcome')">Sair</button>
+        </div>
+        
+        <button class="btn-primary" style="margin-bottom: 25px; width: 100%;" onclick="switchScreen('screen-add-car')">+ Cadastrar Novo Veículo</button>
+        
+        <h3>Carros no Pátio</h3>
+        <div id="cars-list"></div>
+    </div>
+
+    <!-- CADASTRO DE NOVO CARRO -->
+    <div id="screen-add-car" class="screen">
+        <span class="nav-back" onclick="switchScreen('screen-dashboard')">← Cancelar e Voltar</span>
+        <h2>Cadastrar Ficha do Cliente</h2>
+        
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Nome do Cliente</label>
+                <input type="text" id="car-client">
+            </div>
+            <div class="form-group">
+                <label>WhatsApp / Telefone</label>
+                <input type="tel" id="car-phone" placeholder="(00) 00000-0000">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Endereço do Cliente</label>
+            <input type="text" id="car-address" placeholder="Rua, Número, Bairro">
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Modelo do Veículo</label>
+                <input type="text" id="car-model" placeholder="Ex: Civic">
+            </div>
+            <div class="form-group">
+                <label>Placa</label>
+                <input type="text" id="car-plate" placeholder="AAA0A00" style="text-transform: uppercase;">
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Horário de Chegada</label>
+                <input type="time" id="car-time-in">
+            </div>
+            <div class="form-group">
+                <label>Previsão de Entrega</label>
+                <input type="time" id="car-time-out">
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Serviço Pretendido</label>
+                <input type="text" id="car-service" placeholder="Ex: Lavagem Completa">
+            </div>
+            <div class="form-group">
+                <label>Valor Cobrado (R$)</label>
+                <input type="number" id="car-price" placeholder="50.00">
+            </div>
+        </div>
+        <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="saveCar()">Adicionar à Fila</button>
+    </div>
+
+    <!-- ÁREA DO CLIENTE -->
+    <div id="screen-client-search" class="screen">
+        <span class="nav-back" onclick="switchScreen('screen-welcome')">← Voltar para o Início</span>
+        <h2>Acompanhe Seu Carro</h2>
+        <div class="form-group">
+            <label>Digite a Placa do Carro</label>
+            <input type="text" id="search-plate" placeholder="DIGITE AQUI" style="text-transform: uppercase; text-align:center; font-size:22px; font-weight:bold; letter-spacing: 2px;">
+        </div>
+        <button class="btn-primary" style="width:100%" onclick="searchCar()">Buscar Meu Veículo</button>
+
+        <div id="client-result" style="margin-top: 25px;"></div>
+    </div>
+</div>
+
+<script>
+    // Sistema isolado de dados limpos
+    const STORAGE_KEY_CARS = 'lavarapido_vFINAL_PRONTO_cars';
+    const STORAGE_KEY_AUTH = 'lavarapido_vFINAL_PRONTO_auth';
+    const CHAVE_PIX_LOJA = "0648755924";
+
+    let cars = JSON.parse(localStorage.getItem(STORAGE_KEY_CARS)) || [];
+    let credentials = JSON.parse(localStorage.getItem(STORAGE_KEY_AUTH)) || null;
+    let isRegisterMode = false;
+
+    function switchScreen(screenId) {
+        const screens = document.querySelectorAll('.screen');
+        for (let i = 0; i < screens.length; i++) {
+            screens[i].classList.remove('active');
+        }
+        const targetScreen = document.getElementById(screenId);
+        if (targetScreen) {
+            targetScreen.classList.add('active');
+        }
+        if (screenId === 'screen-dashboard') {
+            renderCars();
+        }
+    }
+
+    function toggleAuthMode(e) {
+        if(e) e.preventDefault();
+        isRegisterMode = !isRegisterMode;
+        document.getElementById('login-title').innerText = isRegisterMode ? "Criar Conta de Administrador" : "Acesso do Proprietário";
+        document.getElementById('auth-toggle').innerText = isRegisterMode ? "Fazer Login" : "Cadastre-se agora";
+    }
+
+    function handleAuth() {
+        const user = document.getElementById('login-user').value.trim();
+        const pass = document.getElementById('login-pass').value.trim();
+
+        if(!user || !pass) {
+            alert('Preencha os campos de usuário e senha!');
+            return;
+        }
+
+        if(isRegisterMode) {
+            credentials = { username: user, password: pass };
+            localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(credentials));
+            alert('Conta de administrador criada!');
+            isRegisterMode = false;
+            switchScreen('screen-dashboard');
+        } else {
+            const validUser = credentials ? credentials.username : 'admin';
+            const validPass = credentials ? credentials.password : '1234';
+
+            if(user === validUser && pass === validPass) {
+                switchScreen('screen-dashboard');
+            } else {
+                alert('Usuário ou senha incorretos.');
+            }
+        }
+    }
+
+    function saveCar() {
+        const client = document.getElementById('car-client').value;
+        const phone = document.getElementById('car-phone').value;
+        const address = document.getElementById('car-address').value;
+        const model = document.getElementById('car-model').value;
+        const plate = document.getElementById('car-plate').value.toUpperCase().replace(/\s+/g, '');
+        const timeIn = document.getElementById('car-time-in').value;
+        const timeOut = document.getElementById('car-time-out').value;
+        const service = document.getElementById('car-service').value;
+        const price = document.getElementById('car-price').value;
+
+        if(!client || !model || !plate || !service || !price) {
+            alert('Preencha os dados obrigatórios do veículo!');
+            return;
+        }
+
+        const newCar = {
+            id: Date.now(),
+            client, phone, address, model, plate, timeIn, timeOut, service, price,
+            status: 'aguardando', 
+            payment: 'pendente'   
+        };
+
+        cars.push(newCar);
+        localStorage.setItem(STORAGE_KEY_CARS, JSON.stringify(cars));
+        
+        const fields = ['car-client', 'car-phone', 'car-address', 'car-model', 'car-plate', 'car-time-in', 'car-time-out', 'car-service', 'car-price'];
+        fields.forEach(id => document.getElementById(id).value = '');
+
+        switchScreen('screen-dashboard');
+    }
+
+    function updateStatus(carId, newStatus) {
+        cars = cars.map(car => {
+            if(car.id === carId) car.status = newStatus;
+            return car;
+        });
+        localStorage.setItem(STORAGE_KEY_CARS, JSON.stringify(cars));
+        renderCars();
+    }
+
+    function updatePaymentStatus(carId, newPayStatus) {
+        cars = cars.map(car => {
+            if(car.id === carId) car.payment = newPayStatus;
+            return car;
+        });
+        localStorage.setItem(STORAGE_KEY_CARS, JSON.stringify(cars));
+        renderCars();
+    }
+
+    function renderCars() {
+        const container = document.getElementById('cars-list');
+        container.innerHTML = '';
+
+        if(cars.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color: var(--text-muted); padding: 15px;">Nenhum veículo no pátio.</p>';
+            return;
+        }
+
+        cars.forEach(car => {
+            const card = document.createElement('div');
+            card.className = 'car-card';
+            
+            let payBadgeClass = car.payment === 'pago' ? 'pay-pago' : (car.payment === 'analise' ? 'pay-analise' : 'pay-pendente');
+            let payBadgeText = car.payment === 'pago' ? 'PAGO' : (car.payment === 'analise' ? 'AVISO: CLIENTE DIZ QUE PAGOU VIA PIX' : 'AGUARDANDO PAGAMENTO');
+
+            card.innerHTML = `
+                <div class="car-header">
+                    <strong>${car.model} — <span style="color:var(--primary);">${car.plate}</span></strong>
+                    <span class="status-badge status-${car.status}">${getStatusLabel(car.status)}</span>
+                </div>
+                <div style="margin-bottom: 12px; font-size:14px; line-height: 1.5;">
+                    <p><strong>Cliente:</strong> ${car.client} (${car.phone || 'Sem contato'})</p>
+                    <p><strong>Endereço:</strong> ${car.address || 'Não Informado'}</p>
+                    <p><strong>Entrada:</strong> ${car.timeIn || '--:--'} | <strong>Previsão Entrega:</strong> ${car.timeOut || '--:--'}</p>
+                    <p><strong>Serviço:</strong> ${car.service} | <strong style="color:#e2e8f0">R$ ${parseFloat(car.price).toFixed(2)}</strong></p>
+                    <p style="margin-top:5px;"><strong>Financeiro:</strong> <span class="pay-badge ${payBadgeClass}">${payBadgeText}</span></p>
+                </div>
+                
+                <div class="grid-2" style="margin-top:15px; border-top: 1px dashed var(--border); padding-top:12px;">
+                    <div>
+                        <label style="font-size:11px;">Mover Setor:</label>
+                        <select onchange="updateStatus(${car.id}, this.value)">
+                            <option value="aguardando" ${car.status === 'aguardando' ? 'selected' : ''}>Aguardando</option>
+                            <option value="lavagem" ${car.status === 'lavagem' ? 'selected' : ''}>Lavagem</option>
+                            <option value="interna" ${car.status === 'interna' ? 'selected' : ''}>Interna</option>
+                            <option value="acabamento" ${car.status === 'acabamento' ? 'selected' : ''}>Acabamento</option>
+                            <option value="finalizado" ${car.status === 'finalizado' ? 'selected' : ''}>✓ Finalizado</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:11px;">Aprovar Pagamento:</label>
+                        <select onchange="updatePaymentStatus(${car.id}, this.value)">
+                            <option value="pendente" ${car.payment === 'pendente' ? 'selected' : ''}>Não Pago</option>
+                            <option value="analise" ${car.payment === 'analise' ? 'selected' : ''}>Em Análise (Pix)</option>
+                            <option value="pago" ${car.payment === 'pago' ? 'selected' : ''}>✓ Confirmado / Pago</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function getStatusLabel(status) {
+        const labels = {
+            'aguardando': 'Aguardando',
+            'lavagem': 'Lavagem',
+            'interna': 'Interna',
+            'acabamento': 'Acabamento',
+            'finalizado': 'Finalizado'
+        };
+        return labels[status] || status;
+    }
+
+    function searchCar() {
+        const inputPlate = document.getElementById('search-plate').value.toUpperCase().replace(/\s+/g, '');
+        const resultContainer = document.getElementById('client-result');
+
+        if(!inputPlate) {
+            alert('Por favor, informe a placa.');
+            return;
+        }
+
+        const car = cars.find(c => c.plate === inputPlate);
+
+        if(car) {
+            let payStatusHtml = '';
+            if(car.payment === 'pago') {
+                payStatusHtml = `<p style="color:#16a34a; font-weight:bold; margin-top:10px; font-size:16px;">✓ Seu pagamento foi confirmado!</p>`;
+            } else if(car.payment === 'analise') {
+                payStatusHtml = `<p style="color:#ea580c; font-weight:bold; margin-top:10px; font-size:15px; animation: pulse 1.5s infinite;">Aguardando validação do seu Pix...</p>`;
+            } else {
+                payStatusHtml = `
+                    <div style="margin-top:15px; border-top: 1px solid var(--border); padding-top:15px;">
+                        <button class="btn-pix" style="width:100%;" onclick="simulatePixPayment(${car.id})">💸 Pagar agora com PIX</button>
+                    </div>
+                `;
+            }
+
+            resultContainer.innerHTML = `
+                <div class="car-card" style="border: 2px solid var(--primary); background: #111827;">
+                    <h3 style="color: #fff; margin-bottom:15px;">Acompanhamento</h3>
+                    
+                    <div style="text-align:center; margin-bottom:20px;">
+                        <span class="status-badge status-${car.status}" style="font-size:16px; padding:8px 20px;">
+                            Status: ${getStatusLabel(car.status)}
+                        </span>
+                    </div>
+
+                    <div style="font-size:15px; color:#e2e8f0; line-height: 1.6;">
+                        <p><strong>Veículo:</strong> ${car.model} | <strong>Placa:</strong> ${car.plate}</p>
+                        <p><strong>Horário de Chegada:</strong> ${car.timeIn || 'Não Informado'}</p>
+                        <p><strong>Previsão de Entrega:</strong> <span style="color:#facc15; font-weight:bold;">${car.timeOut || 'Não Informada'}</span></p>
+                        <p><strong>Serviço:</strong> ${car.service}</p>
+                        <p style="font-size:18px; margin-top:10px; color:#38bdf8;"><strong>Valor:</strong> R$ ${parseFloat(car.price).toFixed(2)}</p>
+                    </div>
+
+                    ${payStatusHtml}
+                </div>
+            `;
+        } else {
+            resultContainer.innerHTML = `
+                <div style="color:#f87171; text-align:center; padding:20px; border: 1px dashed #ef4444; border-radius:12px;">
+                    Placa não encontrada no pátio ativo.
+                </div>
+            `;
+        }
+    }
+
+    function simulatePixPayment(carId) {
+        const car = cars.find(c => c.id === carId);
+        if(!car) return;
+
+        car.payment = 'analise';
+        localStorage.setItem(STORAGE_KEY_CARS, JSON.stringify(cars));
+
+        alert(`Chave PIX do Lava-Rápido:\n\n👉 ${CHAVE_PIX_LOJA}\n\nValor: R$ ${parseFloat(car.price).toFixed(2)}\n\nCopie a chave e faça o Pix. Volte aqui e clique em OK.`);
+        searchCar();
+    }
+</script>
+</body>
+</html>
